@@ -1,0 +1,22 @@
+name: LLM model retirement check
+description: Fail the build when your code names an AI model that is about to be retired, and mark the line.
+author: AgentCost
+branding:
+  icon: clock
+  color: blue
+inputs:
+  path:
+    description: Folder to scan. Point it at your source if your docs name old models on purpose.
+    default: "."
+  within:
+    description: Report models already retired, or retiring within this many days.
+    default: "30"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      # Passed as variables, never pasted into the command.
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        WITHIN: ${{ inputs.within }}
+      run: python3 "$GITHUB_ACTION_PATH/check_retirements.py" "$SCAN_PATH" --within "$WITHIN"
